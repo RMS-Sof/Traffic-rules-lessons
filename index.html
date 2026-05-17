@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rules of the Road & the Code — IT Engineering Edition</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --saffron: #FF6B00;
+    --deep-navy: #0A0F1E;
+    --cream: #FFF8EE;
+    --green: #1A6B3C;
+    --gold: #E8A020;
+    --light-gray: #E8E4DC;
+    --muted: #8A8070;
+    --code-blue: #4A9EFF;
+    --code-green: #3ECF8E;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--deep-navy);
+    color: var(--cream);
+    height: 100vh;
+    overflow: hidden;
+    user-select: none;
+  }
+
+  /* ── Presentation Container ── */
+  .deck {
+    width: 100%;
+    height: 100vh;
+    position: relative;
+  }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 60px 80px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.6s ease, transform 0.6s ease;
+    transform: translateX(40px);
+    overflow: hidden;
+  }
+
+  .slide.active {
+    opacity: 1;
+    pointer-events: all;
+    transform: translateX(0);
+  }
+
+  .slide.exit {
+    opacity: 0;
+    transform: translateX(-40px);
+  }
+
+  /* ── Background Patterns per Slide ── */
+  .slide::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .bg-saffron { background: linear-gradient(135deg, #1a0800 0%, #2d1200 50%, #0A0F1E 100%); }
+  .bg-navy    { background: linear-gradient(135deg, #0A0F1E 0%, #0d1a3a 60%, #0a1228 100%); }
+  .bg-green   { background: linear-gradient(135deg, #001a0d 0%, #012b16 60%, #0A0F1E 100%); }
+  .bg-gold    { background: linear-gradient(135deg, #1a0f00 0%, #2a1a00 60%, #0A0F1E 100%); }
+  .bg-split   { background: linear-gradient(120deg, #0d1a3a 0%, #0d1a3a 50%, #1a0800 50%, #1a0800 100%); }
+
+  /* ── Decorative Circle Blobs ── */
+  .blob {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.25;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── Content Layers ── */
+  .slide-inner {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 1100px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  /* ── Slide Number ── */
+  .slide-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+
+  /* ── Tag / Category Badge ── */
+  .badge-row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-weight: 500;
+  }
+
+  .badge-traffic {
+    background: rgba(255,107,0,0.15);
+    border: 1px solid rgba(255,107,0,0.4);
+    color: var(--saffron);
+  }
+
+  .badge-code {
+    background: rgba(74,158,255,0.12);
+    border: 1px solid rgba(74,158,255,0.35);
+    color: var(--code-blue);
+  }
+
+  .badge-both {
+    background: rgba(62,207,142,0.12);
+    border: 1px solid rgba(62,207,142,0.35);
+    color: var(--code-green);
+  }
+
+  /* ── Headings ── */
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(38px, 5vw, 68px);
+    font-weight: 900;
+    line-height: 1.05;
+    letter-spacing: -1px;
+  }
+
+  h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(28px, 3.5vw, 48px);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.5px;
+  }
+
+  .accent { color: var(--saffron); }
+  .accent-blue { color: var(--code-blue); }
+  .accent-green { color: var(--code-green); }
+  .accent-gold { color: var(--gold); }
+
+  /* ── Body Text ── */
+  .body-text {
+    font-size: clamp(14px, 1.5vw, 17px);
+    line-height: 1.75;
+    color: #c8c0b0;
+    max-width: 700px;
+  }
+
+  /* ── Quote Block ── */
+  .quote-block {
+    border-left: 3px solid var(--saffron);
+    padding: 14px 22px;
+    background: rgba(255,107,0,0.06);
+    border-radius: 0 8px 8px 0;
+    max-width: 750px;
+  }
+
+  .quote-block.blue { border-color: var(--code-blue); background: rgba(74,158,255,0.06); }
+  .quote-block.green { border-color: var(--code-green); background: rgba(62,207,142,0.06); }
+  .quote-block.gold { border-color: var(--gold); background: rgba(232,160,32,0.06); }
+
+  .quote-text {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: clamp(13px, 1.4vw, 16px);
+    color: var(--cream);
+    line-height: 1.6;
+  }
+
+  .quote-attr {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    color: var(--muted);
+    margin-top: 8px;
+    text-transform: uppercase;
+  }
+
+  /* ── Two-Column Grid ── */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    width: 100%;
+    max-width: 1000px;
+  }
+
+  .card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 12px;
+    padding: 24px 28px;
+  }
+
+  .card-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+
+  .rule-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .rule-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: #c8c0b0;
+  }
+
+  .rule-list li .icon {
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    margin-top: 1px;
+  }
+
+  .icon-traffic { background: rgba(255,107,0,0.2); color: var(--saffron); }
+  .icon-code    { background: rgba(74,158,255,0.2); color: var(--code-blue); }
+
+  /* ── Title Slide Special ── */
+  .title-flag {
+    display: flex;
+    gap: 0;
+    width: 5px;
+    height: 60px;
+    border-radius: 2px;
+    overflow: hidden;
+    flex-direction: column;
+  }
+
+  .flag-s { flex: 1; }
+  .flag-w { background: var(--saffron); }
+  .flag-m { background: white; }
+  .flag-g { background: var(--green); }
+
+  .title-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .title-sub {
+    font-size: clamp(15px, 1.8vw, 20px);
+    color: #a09880;
+    max-width: 600px;
+    line-height: 1.6;
+  }
+
+  /* ── Big Number Stat ── */
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    width: 100%;
+    max-width: 900px;
+  }
+
+  .stat-box {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 12px;
+    padding: 20px 24px;
+    text-align: center;
+  }
+
+  .stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(28px, 4vw, 52px);
+    font-weight: 900;
+    line-height: 1;
+  }
+
+  .stat-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-top: 6px;
+  }
+
+  /* ── Code Block ── */
+  .code-block {
+    background: rgba(0,0,0,0.4);
+    border: 1px solid rgba(74,158,255,0.2);
+    border-radius: 10px;
+    padding: 18px 22px;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    line-height: 1.8;
+    color: #b0c4d8;
+    max-width: 700px;
+  }
+
+  .code-kw  { color: var(--code-blue); }
+  .code-str { color: var(--code-green); }
+  .code-cm  { color: #5a6a7a; font-style: italic; }
+  .code-fn  { color: var(--gold); }
+  .code-err { color: #ff6b6b; }
+
+  /* ── Navigation ── */
+  .nav {
+    position: fixed;
+    bottom: 36px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    z-index: 100;
+    background: rgba(10,15,30,0.8);
+    backdrop-filter: blur(12px);
+    padding: 10px 20px;
+    border-radius: 40px;
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+
+  .nav-btn {
+    background: none;
+    border: 1px solid rgba(255,255,255,0.2);
+    color: var(--cream);
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    font-size: 14px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+  }
+
+  .nav-btn:hover { background: rgba(255,107,0,0.2); border-color: var(--saffron); }
+  .nav-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+  .progress-dots {
+    display: flex;
+    gap: 6px;
+  }
+
+  .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.2);
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+
+  .dot.active {
+    background: var(--saffron);
+    width: 18px;
+    border-radius: 3px;
+  }
+
+  .slide-counter {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    min-width: 40px;
+    text-align: center;
+  }
+
+  /* ── Divider Line ── */
+  .divider {
+    width: 60px;
+    height: 2px;
+    background: var(--saffron);
+    border-radius: 1px;
+  }
+  .divider.blue { background: var(--code-blue); }
+  .divider.green { background: var(--code-green); }
+  .divider.gold  { background: var(--gold); }
+
+  /* ── Highlight Pill ── */
+  .pill {
+    display: inline-block;
+    background: rgba(255,107,0,0.15);
+    border: 1px solid rgba(255,107,0,0.3);
+    color: var(--saffron);
+    padding: 2px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* ── Thank You Slide ── */
+  .big-emoji {
+    font-size: 72px;
+    line-height: 1;
+  }
+
+  /* ── Slide 1 specific ── */
+  .title-grid {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+  }
+
+  /* ── Road stripe decoration ── */
+  .road-stripe {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .stripe {
+    height: 3px;
+    border-radius: 2px;
+    background: var(--saffron);
+    opacity: 0.6;
+  }
+
+  /* keyboard hint */
+  .key-hint {
+    position: fixed;
+    top: 24px;
+    right: 28px;
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 1.5px;
+    color: rgba(255,255,255,0.2);
+    z-index: 100;
+  }
+
+  @media (max-width: 768px) {
+    .slide { padding: 36px 28px; }
+    .two-col { grid-template-columns: 1fr; }
+    .stat-grid { grid-template-columns: 1fr 1fr; }
+    h1 { font-size: 32px; }
+    h2 { font-size: 24px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="key-hint">← → ARROW KEYS TO NAVIGATE</div>
+
+<div class="deck" id="deck">
+
+  <!-- ══════════ SLIDE 1 — Title ══════════ -->
+  <div class="slide bg-split active" id="slide-0">
+    <div class="blob" style="width:500px;height:500px;background:var(--saffron);top:-150px;left:-100px;"></div>
+    <div class="blob" style="width:400px;height:400px;background:var(--code-blue);bottom:-100px;right:-80px;"></div>
+    <div class="slide-inner" style="align-items:flex-start;">
+      <div class="title-eyebrow">IT Engineering Student Series · 2024</div>
+      <div class="title-grid">
+        <div class="title-flag">
+          <div class="flag-s flag-w"></div>
+          <div class="flag-s flag-m"></div>
+          <div class="flag-s flag-g"></div>
+        </div>
+        <div class="road-stripe" style="margin-left:8px;">
+          <div class="stripe" style="width:30px;"></div>
+          <div class="stripe" style="width:12px;opacity:0.3;"></div>
+          <div class="stripe" style="width:20px;"></div>
+        </div>
+      </div>
+      <h1>Rules of the <span class="accent">Road</span><br>&amp; the <span class="accent-blue">Code</span></h1>
+      <div class="divider"></div>
+      <p class="title-sub">What Indian Traffic Rules &amp; Software Development have in common — more than you'd dare to admit.</p>
+      <div class="quote-block" style="margin-top:8px;">
+        <p class="quote-text">"In India, traffic rules are treated as suggestions. In software, suggestions become production bugs."</p>
+        <p class="quote-attr">— Every Senior Developer Who's Been On Indian Roads</p>
+      </div>
+      <div class="badge-row" style="margin-top:8px;">
+        <span class="badge badge-traffic">🚦 Traffic Rules</span>
+        <span class="badge badge-code">💻 Dev Best Practices</span>
+        <span class="badge badge-both">⚡ IT Engineering</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ SLIDE 2 — The Signal Problem ══════════ -->
+  <div class="slide bg-saffron" id="slide-1">
+    <div class="blob" style="width:450px;height:450px;background:var(--saffron);top:-200px;right:-100px;"></div>
+    <div class="slide-inner">
+      <div class="slide-num">SLIDE 02 / 10</div>
+      <div class="badge-row">
+        <span class="badge badge-traffic">🚦 Traffic Signal</span>
+        <span class="badge badge-code">💻 Async/Await</span>
+      </div>
+      <h2>The Signal <span class="accent">No One Obeys</span></h2>
+      <div class="divider"></div>
+      <div class="two-col">
+        <div class="card">
+          <p class="card-title" style="color:var(--saffron);">🚦 On Indian Roads</p>
+          <ul class="rule-list">
+            <li><span class="icon icon-traffic">→</span>Red means stop — unless you're in a hurry.</li>
+            <li><span class="icon icon-traffic">→</span>Orange means GO FASTER before it turns red.</li>
+            <li><span class="icon icon-traffic">→</span>Green means negotiate your way through anyway.</li>
+            <li><span class="icon icon-traffic">→</span>Rule: A signal is respected only when a cop is present.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <p class="card-title" style="color:var(--code-blue);">💻 In Your Codebase</p>
+          <ul class="rule-list">
+            <li><span class="icon icon-code">→</span>Error signals (exceptions) are caught and silently swallowed.</li>
+            <li><span class="icon icon-code">→</span>Deadlines are yellow lights — everyone accelerates.</li>
+            <li><span class="icon icon-code">→</span>Best practices obeyed only when the tech lead is watching.</li>
+            <li><span class="icon icon-code">→</span><code style="color:var(--code-green);font-family:'DM Mono',monospace;font-size:11px;">catch(e){}</code> is the programmer's red light jump.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="quote-block">
+        <p class="quote-text">"An empty catch block is the software equivalent of putting a blindfold on a traffic cop."</p>
+        <p class="quote-attr">— Stack Overflow, answered by 'NeverAgainDev'</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ SLIDE 3 — Lane Discipline ══════════ -->
+  <div class="slide bg-navy" id="slide-2">
+    <div class="blob" style="width:400px;height:400px;background:#1a3a8a;bottom:-100px;left:-80px;"></div>
+    <div class="slide-inner">
+      <div class="slide-num">SLIDE 03 / 10</div>
+      <div class="badge-row">
+        <span class="badge badge-traffic">🛣️ Lane Discipline</span>
+        <span class="badge badge-code">💻 Code Structure</span>
+      </div>
+      <h2>Lanes? We don't <span class="accent">need</span> lanes.</h2>
+      <div class="divider blue"></div>
+      <p class="body-text">Indian roads allow a curious phenomenon: 3-lane roads effortlessly host 7 vehicles side-by-side. Your codebase does exactly the same thing.</p>
+      <div class="two-col">
+        <div class="card">
+          <p class="card-title" style="color:var(--saffron);">🛣️ Traffic Reality</p>
+          <ul class="rule-list">
+            <li><span class="icon icon-traffic">1</span>Stay in your lane — never happens.</li>
+            <li><span class="icon icon-traffic">2</span>Signal before switching — optional luxury.</li>
+            <li><span class="icon icon-traffic">3</span>Pedestrians have right of way — theoretical concept.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <p class="card-title" style="color:var(--code-blue);">💻 Codebase Reality</p>
+          <ul class="rule-list">
+            <li><span class="icon icon-code">1</span>Separation of concerns — 5000-line God classes exist.</li>
+            <li><span class="icon icon-code">2</span>Comment before changing — "TODO: fix later" since 2019.</li>
+            <li><span class="icon icon-code">3</span>Tests have right of way — pushed directly to prod instead.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="quote-block blue">
+        <p class="quote-text">"A function that does everything is like an auto-rickshaw driver — technically gets you there, but the journey is terrifying."</p>
+        <p class="quote-attr">— Robert C. Martin, probably after visiting Mumbai</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ SLIDE 4 — Helmet / Version Control ══════════ -->
+  <div class="slide bg-green" id="slide-3">
+    <div class="blob" style="width:500px;height:500px;background:#0a3a1a;top:-150px;right:-120px;"></div>
+    <div class="slide-inner">
+      <div class="slide-num">SLIDE 04 / 10</div>
+      <div class="badge-row">
+        <span class="badge badge-traffic">⛑️ Helmet Rule</span>
+        <span class="badge badge-code">💻 Version Control</span>
+      </div>
+      <h2>Always wear <span class="accent-green">protection</span>.</h2>
+      <div class="divider green"></div>
+      <p class="body-text">The Motor Vehicles Act mandates helmets. Git mandates commits. Both are ignored until disaster strikes — and then everyone says "I should have…"</p>
+      <div class="two-col">
+        <div class="card">
+          <p class="card-title" style="color:var(--code-green);">⛑️ Helmet Law</p>
+          <ul class="rule-list">
+            <li><span class="icon" style="background:rgba(62,207,142,0.15);color:var(--code-green);">✓</span>ISI-marked helmet mandatory for rider &amp; pillion.</li>
+            <li><span class="icon" style="background:rgba(62,207,142,0.15);color:var(--code-green);">✓</span>Fine: ₹1,000 + 3-month licence suspension.</li>
+            <li><span class="icon" style="background:rgba(62,207,142,0.15);color:var(--code-green);">✓</span>Protects you from the one accident you didn't expect.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <p class="card-title" style="color:var(--code-blue);">💻 Git Best Practices</p>
+          <ul class="rule-list">
+            <li><span class="icon icon-code">✓</span>Commit often with meaningful messages — not "fix", "fix2", "FIX FINAL".</li>
+            <li><span class="icon icon-code">✓</span>Push before going home. Always. No exceptions.</li>
+            <li><span class="icon icon-code">✓</span>Branches protect you from the one deploy you didn't test.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="quote-block green">
+        <p class="quote-text">"'It works on my machine' is the coding equivalent of 'I was wearing a seatbelt in my mind.'"</p>
+        <p class="quote-attr">— Ancient Developer Proverb</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ SLIDE 5 — Overtaking / Deadlines ══════════ -->
+  <div class="slide bg-gold" id="slide-4">
+    <div class="blob" style="width:420px;height:420px;background:#3a2000;top:-100px;left:-100px;"></div>
+    <div class="blob" style="width:300px;height:300px;background:var(--saffron);bottom:-80px;right:-60px;opacity:0.15;"></div>
+    <div class="slide-inner">
+      <div class="slide-num">SLIDE 05 / 10</div>
+      <div class="badge-row">
+        <span class="badge badge-traffic">🏎️ Overtaking Rules</span>
+        <span class="badge badge-code">💻 Sprint Planning</span>
+      </div>
+      <h2>The Art of <span class="accent-gold">Cutting</span> Through</h2>
+      <div class="divider gold"></div>
+      <p class="body-text">Rule 28 of the MV Act: overtake only from the right, with adequate visibility, without causing danger. Sprint planning says: don't overcommit. Both are ignored spectacularly.</p>
+      <div class="stat-grid">
+        <div class="stat-box">
+          <div class="stat-num" style="color:var(--saffron);">47%</div>
+          <div class="stat-label">Road accidents from reckless overtaking</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" style="color:var(--code-blue);">71%</div>
+          <div class="stat-label">Software projects that miss their first deadline</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" style="color:var(--code-green);">∞</div>
+          <div class="stat-label">Times "almost done" was said before a delay</div>
+        </div>
+      </div>
+      <div class="quote-block gold">
+        <p class="quote-text">"Adding manpower to a late software project is like adding more bikes to a traffic jam — it makes everything worse."</p>
+        <p class="quote-attr">— Fred Brooks, The Mythical Man-Month (paraphrased for Pune traffic)</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ SLIDE 6 — Horn OK Please / Documentation ══════════ -->
+  <div class="slide bg-saffron" id="slide-5">
+    <div class="blob" style="width:600px;height:600px;background:#2a1000;top:-250px;right:-200px;"></div>
+    <div class="slide-inner">
+      <div class="slide-num">SLIDE 06 / 10</div>
+      <div class="badge-row">
+        <span class="badge badge-traffic">📯 Horn Usage</span>
+        <span class="badge badge-code">💻 Documentation</span>
+      </div>
+      <h2><span class="accent">Horn OK Please</span> &amp; Write a README</h2>
+      <div class="divider"></div>
+      <p class="body-text">Indian trucks say "Horn OK Please" — an open invitation to communicate. Good code documentation is the same: a standing invitation for future developers not to curse your name.</p>
+      <div class="two-col">
+        <div class="card">
+          <p class="card-title" style="color:var(--saffron);">📯 Horn Etiquette (Yes, It Exists)</p>
+          <ul class="rule-list">
+            <li><span class="icon icon-traffic">→</span>Use horn to alert, not to express existential frustration.</li>
+            <li><span class="icon icon-traffic">→</span>Prohibited near hospitals, schools, and courts.</li>
+            <li><span class="icon icon-traffic">→</span>Continuous honking = ₹1,000 fine. Signal your intent clearly.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <p class="card-title" style="color:var(--code-blue);">💻 Documentation Rules</p>
+          <ul class="rule-list">
+            <li><span class="icon icon-code">→</span>Write docs for the next dev, not for yourself.</li>
+            <li><span class="icon icon-code">→</span>"Self-documenting code" is a myth — just like silent Indian roads.</li>
+            <li><span class="icon icon-code">→</span>Cryptic variable names = honking in a hospital zone.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="quote-block">
+        <p class="quote-text">"Code is read far more often than it is written — much like how 'HORN OK PLEASE' is read more times than the truck driver intended."</p>
+        <p class="quote-attr">— Guido van Rossum (spirit of PEP 8)</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ SLIDE 7 — Speed Limits / Performance ══════════ -->
+  <div class="slide bg-navy" id="slide-6">
+    <div class="blob" style="width:400px;height:400px;background:#003a5a;bottom:-120px;right:-60px;"></div>
+    <div class="slide-inner">
+      <div class="slide-num">SLIDE 07 / 10</div>
+      <div class="badge-row">
+        <span class="badge badge-traffic">⚡ Speed Limits</span>
+        <span class="badge badge-code">💻 Performance Optimization</span>
+      </div>
+      <h2>Know Your <span class="accent-blue">Speed Limit</span></h2>
+      <div class="divider blue"></div>
+      <p class="body-text">MoRTH prescribes speed limits for every road type. Your system also has limits — ignore them and you'll experience something far worse than a challan.</p>
+      <div class="stat-grid" style="grid-template-columns:1fr 1fr 1fr;">
+        <div class="stat-box">
+          <div class="stat-num" style="color:var(--saffron);">30</div>
+          <div class="stat-label">km/h — School zones</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" style="color:var(--code-blue);">100ms</div>
+          <div class="stat-label">Max acceptable API response time</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" style="color:var(--code-green);">O(n²)</div>
+          <div class="stat-label">The nested loop traffic jam</div>
+        </div>
+      </div>
+      <div class="code-block">
+        <span class="code-cm">// ⚠️ DO NOT DO THIS — The O(n²) signal jump</span><br>
+        <span class="code-kw">for</span> (<span class="code-kw">let</span> i = <span class="code-str">0</span>; i &lt; users.length; i++) {<br>
+        &nbsp;&nbsp;<span class="code-kw">for</span> (<span class="code-kw">let</span> j = <span class="code-str">0</span>; j &lt; orders.length; j++) {<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;<span class="code-cm">// Traffic jam in production. Beware.</span><br>
+        &nbsp;&nbsp;}<br>
+        }
+      </div>
+      <div class="quote-block blue" style="margin-top:8px;">
+        <p class="quote-text">"Premature optimization is the root of all evil — but so is shipping a page that loads slower than a government website."</p>
+        <p class="quote-attr">— Donald Knuth, updated for 2024</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ SLIDE 8 — DL / Licensing / Qualifications ══════════ -->
+  <div class="slide bg-green" id="slide-7">
+    <div class="blob" style="width:450px;height:450px;background:#002a10;top:-180px;left:-100px;"></div>
+    <div class="slide-inner">
+      <div class="slide-num">SLIDE 08 / 10</div>
+      <div class="badge-row">
+        <span class="badge badge-traffic">🪪 Driving Licence</span>
+        <span class="badge badge-code">💻 Code Review &amp; Merges</span>
+      </div>
+      <h2>You Need a <span class="accent-green">Licence</span> to Drive. And to Merge.</h2>
+      <div class="divider green"></div>
+      <p class="body-text">India's Motor Vehicles Act requires a valid driving licence — proving you've passed a test before taking a 2-tonne vehicle on a public road. Similarly, no PR should ever merge without code review.</p>
+      <div class="two-col">
+        <div class="card">
+          <p class="card-title" style="color:var(--code-green);">🪪 Driving Licence Process</p>
+          <ul class="rule-list">
+            <li><span class="icon" style="background:rgba(62,207,142,0.15);color:var(--code-green);">1</span>Learner's Licence — 30-day theory test.</li>
+            <li><span class="icon" style="background:rgba(62,207,142,0.15);color:var(--code-green);">2</span>Practical driving test at RTO.</li>
+            <li><span class="icon" style="background:rgba(62,207,142,0.15);color:var(--code-green);">3</span>Permanent licence — valid, renewable, accountable.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <p class="card-title" style="color:var(--code-blue);">💻 PR Review Process</p>
+          <ul class="rule-list">
+            <li><span class="icon icon-code">1</span>Self-review first — read your own diff like a cop reads a licence.</li>
+            <li><span class="icon icon-code">2</span>Peer review — at least one approver who isn't you.</li>
+            <li><span class="icon icon-code">3</span>CI/CD must pass — green light before merge.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="quote-block green">
+        <p class="quote-text">"Merging without review is like driving without a licence — illegal, reckless, and somehow still very common in India."</p>
+        <p class="quote-attr">— Your Future Tech Lead, in your first PR comment</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ SLIDE 9 — Drunk Driving / Tech Debt ══════════ -->
+  <div class="slide bg-gold" id="slide-8">
+    <div class="blob" style="width:380px;height:380px;background:#3a1000;top:-80px;right:-80px;"></div>
+    <div class="slide-inner">
+      <div class="slide-num">SLIDE 09 / 10</div>
+      <div class="badge-row">
+        <span class="badge badge-traffic">🚨 DUI / Rash Driving</span>
+        <span class="badge badge-code">💻 Technical Debt</span>
+      </div>
+      <h2>Don't Code <span class="accent-gold">Drunk</span> on Shortcuts</h2>
+      <div class="divider gold"></div>
+      <p class="body-text">Section 185 of the Motor Vehicles Act bans drunk driving. Technical debt is coding under the influence of deadlines — feels faster in the moment, catastrophic long-term.</p>
+      <div class="code-block" style="max-width:100%;">
+        <span class="code-cm">// Written at 3am, Friday, before demo day</span><br>
+        <span class="code-kw">function</span> <span class="code-fn">doEverything</span>() {<br>
+        &nbsp;&nbsp;<span class="code-cm">// TODO: refactor this later (lol)</span><br>
+        &nbsp;&nbsp;<span class="code-kw">let</span> x = <span class="code-str">true</span>; <span class="code-cm">// no idea what this does</span><br>
+        &nbsp;&nbsp;<span class="code-kw">if</span> (x) { <span class="code-fn">magicHappens</span>(); } <span class="code-cm">// fingers crossed</span><br>
+        &nbsp;&nbsp;<span class="code-kw">return</span> <span class="code-str">"works on my machine"</span>; <span class="code-err">// 🚨</span><br>
+        }
+      </div>
+      <div class="two-col" style="margin-top:4px;">
+        <div class="card">
+          <p class="card-title" style="color:var(--saffron);">🚨 DUI Penalties</p>
+          <ul class="rule-list">
+            <li><span class="icon icon-traffic">!</span>First offence: ₹10,000 + 6 months jail.</li>
+            <li><span class="icon icon-traffic">!</span>Second offence: ₹15,000 + 2 years jail.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <p class="card-title" style="color:var(--code-blue);">💻 Tech Debt Penalties</p>
+          <ul class="rule-list">
+            <li><span class="icon icon-code">!</span>First offence: a 4-hour debugging session at 2am.</li>
+            <li><span class="icon icon-code">!</span>Second offence: full rewrite of the module. In production.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="quote-block gold">
+        <p class="quote-text">"Technical debt is like a loan from the future — and future-you charges compound interest with zero mercy."</p>
+        <p class="quote-attr">— Ward Cunningham (inventor of technical debt, regretting it)</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ SLIDE 10 — Summary / Thank You ══════════ -->
+  <div class="slide bg-split" id="slide-9">
+    <div class="blob" style="width:600px;height:600px;background:var(--saffron);top:-300px;right:-200px;opacity:0.12;"></div>
+    <div class="blob" style="width:500px;height:500px;background:var(--code-blue);bottom:-200px;left:-150px;opacity:0.1;"></div>
+    <div class="slide-inner" style="align-items:flex-start;">
+      <div class="slide-num">SLIDE 10 / 10 — THE GOLDEN RULES</div>
+      <h2>The <span class="accent">10 Commandments</span> of Road &amp; Code</h2>
+      <div class="divider"></div>
+      <div class="two-col">
+        <div>
+          <p style="font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--saffron);margin-bottom:12px;">🚦 TRAFFIC RULES</p>
+          <ul class="rule-list" style="gap:8px;">
+            <li><span class="icon icon-traffic" style="font-size:9px;">01</span>Obey traffic signals — every time, not just when convenient.</li>
+            <li><span class="icon icon-traffic" style="font-size:9px;">02</span>Stay in your lane. Signal before changing.</li>
+            <li><span class="icon icon-traffic" style="font-size:9px;">03</span>Wear your helmet &amp; seatbelt — always.</li>
+            <li><span class="icon icon-traffic" style="font-size:9px;">04</span>Never drink and drive.</li>
+            <li><span class="icon icon-traffic" style="font-size:9px;">05</span>Respect speed limits &amp; pedestrians.</li>
+          </ul>
+        </div>
+        <div>
+          <p style="font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--code-blue);margin-bottom:12px;">💻 ENGINEERING RULES</p>
+          <ul class="rule-list" style="gap:8px;">
+            <li><span class="icon icon-code" style="font-size:9px;">01</span>Never swallow exceptions silently.</li>
+            <li><span class="icon icon-code" style="font-size:9px;">02</span>Commit often. Write meaningful messages.</li>
+            <li><span class="icon icon-code" style="font-size:9px;">03</span>Document your code — your future self will thank you.</li>
+            <li><span class="icon icon-code" style="font-size:9px;">04</span>Never merge without code review.</li>
+            <li><span class="icon icon-code" style="font-size:9px;">05</span>Pay down technical debt before it compounds.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="quote-block" style="border-color:var(--gold);background:rgba(232,160,32,0.06);max-width:100%;">
+        <p class="quote-text">"The road to good engineering — on asphalt or in a codebase — is paved with the same thing: discipline, respect for the system, and the wisdom to know that rules exist for everyone, including you."</p>
+        <p class="quote-attr">— Presented with love to IT Engineering students everywhere 🇮🇳</p>
+      </div>
+      <div class="badge-row">
+        <span class="badge badge-both">⭐ Questions?</span>
+        <span class="badge badge-traffic">🚦 Drive Safe</span>
+        <span class="badge badge-code">💻 Ship Responsibly</span>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /deck -->
+
+<!-- ── Navigation ── -->
+<nav class="nav">
+  <button class="nav-btn" id="prev-btn" disabled>←</button>
+  <div class="progress-dots" id="dots"></div>
+  <span class="slide-counter" id="counter">1 / 10</span>
+  <button class="nav-btn" id="next-btn">→</button>
+</nav>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  const prevBtn = document.getElementById('prev-btn');
+  const nextBtn = document.getElementById('next-btn');
+  const counter = document.getElementById('counter');
+  const dotsContainer = document.getElementById('dots');
+
+  let current = 0;
+  const total = slides.length;
+
+  // Build dots
+  for (let i = 0; i < total; i++) {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i === 0 ? ' active' : '');
+    d.addEventListener('click', () => goTo(i));
+    dotsContainer.appendChild(d);
+  }
+
+  function goTo(idx) {
+    if (idx < 0 || idx >= total) return;
+
+    slides[current].classList.remove('active');
+    slides[current].classList.add('exit');
+    setTimeout(() => slides[current < idx ? current : current].classList.remove('exit'), 600);
+
+    current = idx;
+
+    slides[current].classList.remove('exit');
+    slides[current].classList.add('active');
+
+    // Update dots
+    document.querySelectorAll('.dot').forEach((d, i) => {
+      d.classList.toggle('active', i === current);
+    });
+
+    counter.textContent = `${current + 1} / ${total}`;
+    prevBtn.disabled = current === 0;
+    nextBtn.disabled = current === total - 1;
+  }
+
+  prevBtn.addEventListener('click', () => goTo(current - 1));
+  nextBtn.addEventListener('click', () => goTo(current + 1));
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') goTo(current + 1);
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') goTo(current - 1);
+  });
+
+  // Touch swipe
+  let touchStartX = 0;
+  document.addEventListener('touchstart', e => { touchStartX = e.touches[0].clientX; });
+  document.addEventListener('touchend', e => {
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    if (Math.abs(dx) > 50) dx < 0 ? goTo(current + 1) : goTo(current - 1);
+  });
+</script>
+
+</body>
+</html>
